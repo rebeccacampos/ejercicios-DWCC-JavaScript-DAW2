@@ -516,32 +516,69 @@ function calcularResumen(datos) {
 // Un selector resuelto sirve de ejemplo; completa el resto en el siguiente paso.
 const elementos = {
   formulario: document.querySelector("#formulario-libro"),
-  busqueda: null,
-  precioMaximo: null,
-  soloDisponibles: null,
-  orden: null,
-  catalogo: null,
-  resumen: null,
-  sinResultados: null,
-  mensaje: null,
+  busqueda: null, // document.querySelector("#busqueda")
+  precioMaximo: null, // document.querySelector("#precio-maximo")
+  soloDisponibles: null, // document.querySelector("#solo-disponibles")
+  orden: null, // document.querySelector("#orden")
+  catalogo: null, // document.querySelector("#catalogo")
+  resumen: null, // document.querySelector("#resumen")
+  sinResultados: null, // document.querySelector("#sin-resultados")
+  mensaje: null, // document.querySelector("#mensaje-formulario")
 };
 
 // Bloque 3: DOM y Eventos (TODO 21 al 32)
 
-function conectarDOM() {
+function conectarDOM(elementos) {
   // TODO 21 — querySelector y referencias al DOM.
   // TEORÍA: querySelector devuelve el primer elemento coincidente o null.
   // OBJETIVO: sustituye los null de elementos por sus nodos. Puedes hacerlo
   // arriba o asignar aquí. Los id están en index.html; mensaje corresponde
   // a #mensaje-formulario. No necesitas seleccionar lo mismo en cada render.
   // COMPRUEBA: elementos.catalogo es un HTMLUListElement, no un string.
+
+  //const claves = Object.keys(elementos) // aqui tengo todas las claves por orden
+  elementos.busqueda = document.querySelector("#busqueda");
+  elementos.precioMaximo = document.querySelector("#precio-maximo");
+  elementos.soloDisponibles = document.querySelector("#solo-disponibles");
+  elementos.orden = document.querySelector("#orden");
+  elementos.catalogo = document.querySelector("#catalogo");
+  elementos.resumen = document.querySelector("#resumen");
+  elementos.sinResultados = document.querySelector("#sin-resultados");
+  elementos.mensaje = document.querySelector("#mensaje-formulario");
+
+  /*
+  for (let clave in elementos) {
+    console.log(`${clave}: ${elementos[clave]}`)
+  }
+    */
+
+  return elementos;
 }
+
+console.log("TODO 21");
+console.log(conectarDOM(elementos));
 
 function crearTarjeta(libro) {
   // TODO 22 — Crear elementos y separar datos de presentación.
   // OBJETIVO: desestructura el libro y crea un <li> con clase "tarjeta".
   // Crea un <h3>, párrafos y un botón usando document.createElement.
   // PISTA: classList.add y textContent. No uses innerHTML con datos de usuarios.
+
+  const { id, titulo, autor, precio, disponible, etiquetas, editorial } = libro;
+  const li = document.createElement("li");
+  li.classList.add("tarjeta");
+
+  // crear los nodos que indica
+  const h3 = document.createElement("h3");
+  const autorDOM = document.createElement("p");
+  const importe = document.createElement("p");
+  const editorialDOM = document.createElement("p");
+  const idiomaDOM = document.createElement("p");
+  const disponibilidadDOM = document.createElement("p");
+  const etiquetasDOM = document.createElement("p");
+  const detalleDOM = document.createElement("p");
+
+  const boton = document.createElement("button");
 
   // TODO 23 — Rellenar nodos, propiedades, dataset y append.
   // OBJETIVO: muestra título abreviado, autor con iniciales, precio, editorial,
@@ -550,8 +587,38 @@ function crearTarjeta(libro) {
   // El botón tendrá texto "Eliminar", type="button" y dataset.id = id.
   // Usa append para introducir los nodos en el <li> y devuelve ese <li>.
   // COMPRUEBA: un título "<img src=x>" se muestra como texto, nunca como HTML.
-  return null;
+
+  h3.textContent = resumirTitulo(titulo);
+  h3.title = titulo;
+
+  autorDOM.textContent = `Autor/a: ${obtenerIniciales(autor)}`;
+  importe.textContent = `Precio: ${precio}`;
+  editorialDOM.textContent = `${editorial}`;
+  idiomaDOM.textContent = `${obtenerIdioma(libro)}`;
+  disponibilidadDOM.textContent = `${disponible}`;
+  etiquetasDOM.textContent = `${etiquetas.join(" · ")}`; // ver por que da error esto
+  detalleDOM.textContent = `${slug} · ${titulo.length}`;
+  boton.textContent = "Eliminar";
+  boton.type = "button";
+  boton.dataset.id = id;
+
+  // añadimos los nodos creados a li
+  li.append(
+    h3,
+    autorDOM,
+    importe,
+    editorialDOM,
+    idiomaDOM,
+    disponibilidadDOM,
+    etiquetasDOM,
+    detalleDOM,
+    boton,
+  );
+
+  return li;
 }
+
+console.log(crearTarjeta(libros[0]));
 
 function renderizarLibros(datos) {
   // TODO 24 — Vaciar y reconstruir el listado; hidden y classList.
@@ -561,6 +628,11 @@ function renderizarLibros(datos) {
   // PISTA: puedes pasar un array de nodos usando spread como argumentos.
   // Activa la clase "sin-libros" en el catálogo con classList.toggle(clase, condición).
   // COMPRUEBA: ejecutar dos veces el render no duplica tarjetas.
+
+  // REVISAR ESTO EN CASA
+  elementos.catalogo.replaceChildren(...datos.map(crearTarjeta));
+  elementos.sinResultados.hidden = datos.length === 0;
+  elementos.catalogo.classList.toggle("sin-libros", datos.length === 0);
 }
 
 function renderizarResumen(datos) {
@@ -568,6 +640,9 @@ function renderizarResumen(datos) {
   // OBJETIVO: usa calcularResumen y muestra cantidad, total y media en #resumen.
   // PISTA: desestructura el resultado, usa `${expresion}` y toFixed(2) en importes.
   // toFixed devuelve un string: úsalo para presentar, no para seguir sumando.
+
+  const { cantidad, total, media } = calcularResumen(datos);
+  elementos.resumen.textContent = `Cantidad: ${cantidad} | Total: ${total.toFixed(2)} | Media: ${media.toFixed(2)}`;
 }
 
 function actualizarVista() {

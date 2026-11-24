@@ -322,17 +322,7 @@ function calcularResumen(datos) {
 }
 
 // Un selector resuelto sirve de ejemplo; completa el resto en el siguiente paso.
-const elementos = {
-  formulario: document.querySelector("#formulario-libro"),
-  busqueda: null,
-  precioMaximo: null,
-  soloDisponibles: null,
-  orden: null,
-  catalogo: null,
-  resumen: null,
-  sinResultados: null,
-  mensaje: null,
-};
+const elementos = {};
 
 function conectarDOM() {
   // TODO 21 — querySelector y referencias al DOM.
@@ -341,13 +331,35 @@ function conectarDOM() {
   // arriba o asignar aquí. Los id están en index.html; mensaje corresponde
   // a #mensaje-formulario. No necesitas seleccionar lo mismo en cada render.
   // COMPRUEBA: elementos.catalogo es un HTMLUListElement, no un string.
+  elementos.formulario = document.querySelector("#formulario-libro");
+  elementos.busqueda = document.querySelector("#busqueda");
+  elementos.precioMaximo = document.querySelector("#precio-maximo");
+  elementos.soloDisponibles = document.querySelector("#solo-disponibles");
+  elementos.orden = document.querySelector("#orden");
+  elementos.catalogo = document.querySelector("#catalogo");
+  elementos.resumen = document.querySelector("#resumen");
+  elementos.mensaje = document.querySelector("#mensaje");
+  elementos.sinResultados = document.querySelector("#sin-resultados");
 }
 
 function crearTarjeta(libro) {
   // TODO 22 — Crear elementos y separar datos de presentación.
   // OBJETIVO: desestructura el libro y crea un <li> con clase "tarjeta".
+  const { titulo, autor, precio, disponible, etiquetas, editorial, slug } =
+    libro;
+  const tarjeta = document.createElement("li");
+  tarjeta.classList.add("tarjeta");
   // Crea un <h3>, párrafos y un botón usando document.createElement.
   // PISTA: classList.add y textContent. No uses innerHTML con datos de usuarios.
+  const encabezado = document.createElement("h3");
+  const autoria = document.createElement("p");
+  const importe = document.createElement("p");
+  const editora = document.createElement("p");
+  const lenguaje = document.createElement("p");
+  const estado = document.createElement("p");
+  const temas = document.createElement("p");
+  const detalle = document.createElement("p");
+  const eliminar = document.createElement("button");
 
   // TODO 23 — Rellenar nodos, propiedades, dataset y append.
   // OBJETIVO: muestra título abreviado, autor con iniciales, precio, editorial,
@@ -356,7 +368,30 @@ function crearTarjeta(libro) {
   // El botón tendrá texto "Eliminar", type="button" y dataset.id = id.
   // Usa append para introducir los nodos en el <li> y devuelve ese <li>.
   // COMPRUEBA: un título "<img src=x>" se muestra como texto, nunca como HTML.
-  return null;
+  encabezado.textContent = resumirTitulo(titulo);
+  encabezado.title = titulo;
+  autoria.textContent = `${obtenerIniciales(autor)}`;
+  importe.textContent = `${precio}`;
+  editora.textContent = `${editorial}`;
+  lenguaje.textContent = `${obtenerIdioma(libro)}`;
+  estado.textContent = `${disponible}`;
+  temas.textContent = `${etiquetas.join(" · ")}`;
+  detalle = `${slug} . ${titulo.length}`;
+  eliminar.textContent = "Eliminar";
+  eliminar.type = "button";
+  eliminar.dataset.id = id;
+  tarjeta.append(
+    encabezado,
+    autoria,
+    importe,
+    editora,
+    lenguaje,
+    estado,
+    temas,
+    detalle,
+    eliminar,
+  );
+  return tarjeta;
 }
 
 function renderizarLibros(datos) {
@@ -367,6 +402,9 @@ function renderizarLibros(datos) {
   // PISTA: puedes pasar un array de nodos usando spread como argumentos.
   // Activa la clase "sin-libros" en el catálogo con classList.toggle(clase, condición).
   // COMPRUEBA: ejecutar dos veces el render no duplica tarjetas.
+  elementos.catalogo.replaceChildren(datos.map(crearTarjeta)); //REVISAR
+  elementos.sinResultados.hidden = datos.length === 0;
+  elementos.catalogo.classList.toggle("sin-libros", datos.length === 0);
 }
 
 function renderizarResumen(datos) {
@@ -374,6 +412,8 @@ function renderizarResumen(datos) {
   // OBJETIVO: usa calcularResumen y muestra cantidad, total y media en #resumen.
   // PISTA: desestructura el resultado, usa `${expresion}` y toFixed(2) en importes.
   // toFixed devuelve un string: úsalo para presentar, no para seguir sumando.
+  const { cantidad, total, media } = calcularResumen(datos);
+  elementos.resumen.textContent = `${cantidad} ${total.toFixed(2)} ${media.toFixed(2)}`;
 }
 
 function actualizarVista() {
