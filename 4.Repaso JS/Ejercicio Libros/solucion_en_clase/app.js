@@ -170,8 +170,15 @@ function analizarTexto(texto) {
   // una copia del texto sin espacios exteriores y en minúsculas. Comprueba
   // el prefijo "javascript", el sufijo ".pdf" y la posición de "dom".
   // COMPRUEBA: " JavaScript DOM.pdf " produce true, true y 11 respectivamente.
-  return { empiezaPorJS: false, terminaEnPDF: false, posicionDOM: -1 };
+  //return { empiezaPorJS: false, terminaEnPDF: false, posicionDOM: -1 };
+  const textoLimpio = texto.trim().toLowerCase();
+  return {
+    empiezaPorJS: textoLimpio.startsWith("javascript"),
+    terminaEnPDF: textoLimpio.endsWith(".pdf"),
+    posicionDOM: textoLimpio.indexOf("dom"),
+  };
 }
+console.log(analizarTexto(" JavaScript DOM.pdf "));
 
 function quitarId(libro) {
   // TODO 11 — Rest en objetos.
@@ -179,8 +186,10 @@ function quitarId(libro) {
   // Spread expande; rest recoge. delete, en cambio, modificaría el objeto destino.
   // OBJETIVO: devuelve otro objeto sin id, conservando el original intacto.
   // PISTA: extrae id y devuelve el resto. No uses delete sobre libro.
-  return {};
+  const { id, ...resto } = libro;
+  return { resto };
 }
+console.log(quitarId(librosIniciales[0]));
 
 function inspeccionarObjeto(libro) {
   // TODO 12 — Object.keys, Object.values, Object.entries y Object.hasOwn.
@@ -188,7 +197,12 @@ function inspeccionarObjeto(libro) {
   // si una propiedad pertenece al propio objeto, aunque su valor sea undefined.
   // OBJETIVO: devuelve { claves, valores, entradas, tienePrecio }.
   // COMPRUEBA: para { precio: 0 }, obtienes ["precio"], [0], [["precio", 0]], true.
-  return { claves: [], valores: [], entradas: [], tienePrecio: false };
+  return {
+    claves: Object.keys(libro),
+    valores: Object.values(libro),
+    entradas: Object.entries(libro),
+    tienePrecio: Object.hasOwn(libro, "precio"),
+  };
 }
 
 function obtenerIdioma(libro) {
@@ -197,8 +211,12 @@ function obtenerIdioma(libro) {
   // solo ante null/undefined. || también reemplazaría 0, false y "".
   // OBJETIVO: lee detalles.idioma, o devuelve "Sin especificar" si falta.
   // COMPRUEBA: obtenerIdioma({}) no lanza errores; un idioma "" se conserva.
-  return "Sin especificar";
+  return libro.detalles?.idioma ?? "Sin especificar";
 }
+libros.forEach((libro) => {
+  console.log(libro.id);
+  console.log(obtenerIdioma(libro));
+});
 
 function explorarCopia(libro) {
   // TODO 14 — Referencias y copia superficial.
@@ -207,8 +225,14 @@ function explorarCopia(libro) {
   // COMPRUEBA con el primer libro: esOtroObjeto y comparteDetalles son true.
   // Una copia superficial NO independiza detalles. Para datos compatibles,
   // structuredClone hace copia profunda; no hace falta implementarla aquí.
-  return { copia: null, esOtroObjeto: false, comparteDetalles: false };
+  const copia = { ...libro };
+  return {
+    copia,
+    esOtroObjeto: copia === libro,
+    comparteDetalles: copia.detalles === libro.detalles,
+  };
 }
+console.log(explorarCopia(librosIniciales[0]));
 
 function cambiarPrecio(datos, id, nuevoPrecio) {
   // TODO 15 — Actualización inmutable con map y spread.
@@ -217,16 +241,21 @@ function cambiarPrecio(datos, id, nuevoPrecio) {
   // mantienen su referencia. Si el precio es inválido, devuelve datos sin cambios.
   // PISTA: Number.isFinite, map, comparación por id y spread de objeto.
   // COMPRUEBA: el precio del libro original nunca cambia; 0 es válido.
-  return datos;
+  if (!Number.isFinite(nuevoPrecio) || nuevoPrecio < 0) return datos;
+  return datos.map((libro) =>
+    libro.id === id ? { ...libro, precio: nuevoPrecio } : libro,
+  );
 }
+console.log(cambiarPrecio(librosIniciales, "1", 1));
 
 function buscarPorId(datos, id) {
   // TODO 16 — find frente a filter.
   // TEORÍA: find devuelve el PRIMER elemento coincidente o undefined;
   // filter devuelve un ARRAY con todas las coincidencias.
   // OBJETIVO: devuelve el libro con ese id. Los identificadores son strings.
-  return undefined;
+  return datos.find((libro) => libro.id === id);
 }
+console.log(buscarPorId(librosIniciales, "2"));
 
 function comprobarDisponibilidad(datos) {
   // TODO 17 — some y every.
@@ -234,8 +263,12 @@ function comprobarDisponibilidad(datos) {
   // OBJETIVO: devuelve { hayDisponibles, todosDisponibles }.
   // COMPRUEBA: para los datos iniciales, true y false.
   // En un array vacío: some da false y every da true. Compruébalo en consola.
-  return { hayDisponibles: false, todosDisponibles: false };
+  return {
+    hayDisponibles: datos.some((libro) => libro.disponible),
+    todosDisponibles: datos.every((libro) => libro.disponible),
+  };
 }
+console.log(comprobarDisponibilidad(librosIniciales));
 
 function ordenarLibros(datos, orden) {
   // TODO 18 — Ordenación sin mutar.
@@ -246,21 +279,33 @@ function ordenarLibros(datos, orden) {
   // PISTA: toSorted((a, b) => ...); resta para números y localeCompare para texto.
   // Alternativa si tu navegador no tiene toSorted: copia con spread y usa sort.
   // COMPRUEBA: precios iniciales ordenados → [15, 20, 25, 30]; datos no cambia.
-  return datos;
+  if (orden === "precio-asc")
+    return datos.toSorted((a, b) => a.precio - b.precio);
+  if (orden === "precio-desc")
+    return datos.toSorted((a, b) => b.precio - a.precio);
+  if (orden === "titulo-asc")
+    return datos.toSorted((a, b) => a.titulo.localeCompare(b.titulo));
+  if (orden === "titulo-desc")
+    return datos.toSorted((a, b) => b.titulo.localeCompare(a.titulo));
+  if (orden === "original") return datos;
+  else return "Parámetro filtro incorrecto";
 }
+console.log(ordenarLibros(librosIniciales, "patata"));
 
 function filtrarLibros(datos, filtros) {
-  // TODO 19 — filter, includes y condiciones combinadas.
-  // CONTRATO: filtros = { busqueda: string, soloDisponibles: boolean,
-  // precioMaximo: string }. El precio llega como string desde el input.
-  // OBJETIVO: busca por título O autor, sin mayúsculas ni espacios exteriores;
-  // combina eso con disponibilidad Y precio máximo. "" significa sin límite.
-  // PISTA: desestructura filtros y normaliza la búsqueda una sola vez.
-  // No conviertas "" directamente: Number("") es 0. Un límite no vacío debe
-  // ser finito y >= 0; si es inválido, devuelve [] para no mostrar datos engañosos.
-  // COMPRUEBA: buscar " ANA " y máximo "25" deja solo el libro "1".
-  return datos;
+  const { busqueda, soloDisponibles, precioMaximo } = filtros;
+  const busquedaLimpia = busqueda.trim().toLowerCase();
+  return datos.filter((libro) => {
+    const coincideTexto =
+      libro.autor.trim().toLowerCase().includes(busquedaLimpia) ||
+      libro.titulo.trim().toLowerCase().includes(busquedaLimpia);
+    const coincideDisponibilidad = libro.disponible && soloDisponibles;
+    const coincideRangoPrecio = libro.precio <= precioMaximo;
+    return coincideTexto && coincideDisponibilidad && coincideRangoPrecio;
+  });
 }
+const objFiltro = { busqueda: "Ana", soloDisponibles: true, precioMaximo: 25 };
+console.log(filtrarLibros(librosIniciales, objFiltro));
 
 function calcularResumen(datos) {
   // TODO 20 — reduce y acumuladores.
@@ -270,7 +315,10 @@ function calcularResumen(datos) {
   // PISTA: suma los precios con reduce y usa length para la cantidad.
   // COMPRUEBA: datos iniciales → { cantidad: 4, total: 90, media: 22.5 }.
   // Aquí practicamos aritmética; en una app financiera real usaríamos céntimos.
-  return { cantidad: 0, total: 0, media: 0 };
+  const total = datos.reduce((acc, libro) => acc + libro.precio, 0);
+  const cantidad = datos.length;
+  return { cantidad: cantidad, total: total, media: total / cantidad };
+  //media: cantidad === 0 ? 0 : total / cantidad
 }
 
 // Un selector resuelto sirve de ejemplo; completa el resto en el siguiente paso.

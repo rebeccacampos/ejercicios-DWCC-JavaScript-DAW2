@@ -275,6 +275,7 @@ function inspeccionarObjeto(libro) {
   };
 }
 
+console.log("TODO12");
 console.log(inspeccionarObjeto(libros[1]));
 
 function obtenerIdioma(libro) {
@@ -289,23 +290,39 @@ function obtenerIdioma(libro) {
 
 console.log(obtenerIdioma(libros[2]));
 
+// TODO 13 EXTENSION: devolver todos los idiomas de los libros
+
+function obtenerIdiomasLibros(datos) {
+  let idiomasLibros = [];
+  datos.forEach((libro) =>
+    idiomasLibros.push([libro.id, obtenerIdioma(libro)]),
+  );
+
+  return idiomasLibros;
+}
+
+console.log("TODO 13 EXTENSION");
+console.log(obtenerIdiomasLibros(libros));
+
 function explorarCopia(libro) {
   // TODO 14 — Referencias y copia superficial.
   // OBJETIVO: copia libro con spread y devuelve { copia, esOtroObjeto, comparteDetalles }.
   // Compara con !== y ===, sin modificar nada.
   // COMPRUEBA con el primer libro: esOtroObjeto y comparteDetalles son true.
   // Una copia superficial NO independiza detalles. Para datos compatibles,
+
   // structuredClone hace copia profunda; no hace falta implementarla aquí.
 
   let copia = { ...libro };
 
   return {
     copia,
-    esOtroObjeto: libro !== copia,
+    esOtroObjeto: libro !== copia, // true porque son variables distintas (guardadas en espacios de memoria distintos)
     comparteDetalles: libro.detalles === copia.detalles,
   };
 }
 
+console.log("TODO 14");
 console.log(explorarCopia(libros[2]));
 
 function cambiarPrecio(datos, id, nuevoPrecio) {
@@ -330,17 +347,19 @@ console.log(cambiarPrecio(libros, "2", 50));
 console.log(cambiarPrecio(libros, "4", 500));
 
 // no existen estos ID por lo que el map recorre y crea un nuevo array igual a datos
-console.log(cambiarPrecio(libros, "-1", 50)); 
+console.log(cambiarPrecio(libros, "-1", 50));
 console.log(cambiarPrecio(libros, "0", 80));
-
 
 function buscarPorId(datos, id) {
   // TODO 16 — find frente a filter.
   // TEORÍA: find devuelve el PRIMER elemento coincidente o undefined;
   // filter devuelve un ARRAY con todas las coincidencias.
   // OBJETIVO: devuelve el libro con ese id. Los identificadores son strings.
-  return undefined;
+  return datos.find((libro) => libro.id === id);
 }
+
+let libroEncontrado = buscarPorId(libros, "2");
+console.log(libroEncontrado);
 
 function comprobarDisponibilidad(datos) {
   // TODO 17 — some y every.
@@ -348,8 +367,16 @@ function comprobarDisponibilidad(datos) {
   // OBJETIVO: devuelve { hayDisponibles, todosDisponibles }.
   // COMPRUEBA: para los datos iniciales, true y false.
   // En un array vacío: some da false y every da true. Compruébalo en consola.
-  return { hayDisponibles: false, todosDisponibles: false };
+
+  let hayDisponibles = datos.some((libro) => libro.disponible === true); // comprueba si al menos un elemento del array cumple con la condición dada.
+  let todosDisponibles = datos.every((libro) => libro.disponible === true); // comprueba si todos los elementos del array cumplen con la condición dada.
+
+  return { hayDisponibles, todosDisponibles };
 }
+
+console.log(comprobarDisponibilidad(libros));
+let datosPrueba = [];
+console.log(comprobarDisponibilidad(datosPrueba));
 
 function ordenarLibros(datos, orden) {
   // TODO 18 — Ordenación sin mutar.
@@ -357,23 +384,116 @@ function ordenarLibros(datos, orden) {
   // los números se ordenan como texto (10 aparece antes que 2).
   // OBJETIVO: "original" conserva el orden; "precio-asc" ordena por precio;
   // "titulo-asc" ordena alfabéticamente por título.
+
   // PISTA: toSorted((a, b) => ...); resta para números y localeCompare para texto.
   // Alternativa si tu navegador no tiene toSorted: copia con spread y usa sort.
   // COMPRUEBA: precios iniciales ordenados → [15, 20, 25, 30]; datos no cambia.
-  return datos;
+
+  let arraySorted;
+  if (orden === "precio-asc") {
+    // Resta para ordenar números de menor a mayor
+    arraySorted = datos.toSorted((a, b) => a.precio - b.precio);
+  } else if (orden === "titulo-asc") {
+    // localeCompare para ordenar texto alfabéticamente
+    arraySorted = datos.toSorted((a, b) =>
+      a.titulo.toLowerCase().localeCompare(b.titulo.toLowerCase()),
+    );
+  } else if (orden === "original") {
+    // Devolvemos una copia para mantener el orden original sin mutar
+    arraySorted = [...datos];
+  }
+
+  return arraySorted; // Crea y devuelve un array nuevo ya ordenado, protegiendo tus datos originales de cambios accidentales (lo que se conoce como mutación)
 }
+
+let librosPrueba = prepararLibros(libros); // importante quitar los espacios y normalizar los datos que se van a comparar sino no da bien el resultado
+console.log("TODO 18");
+console.log(ordenarLibros(librosPrueba, "precio-asc"));
+console.log(ordenarLibros(librosPrueba, "titulo-asc"));
+console.log(ordenarLibros(librosPrueba, "original"));
+
+/*
+
+Cuando usas toSorted(), le pasas una función flecha (a, b) => .... 
+Esta función le dice a JavaScript cómo debe comparar dos elementos del array 
+para saber cuál va antes y cuál va después.
+
+
+JavaScript va recorriendo tu lista de libros de dos en dos.
+
+  a representa un elemento (un libro).
+
+  b representa el siguiente elemento (el otro libro).
+
+JavaScript necesita que tu función devuelva un número para saber el orden entre esos dos:
+
+  Si devuelve un número negativo, significa que a debe ir antes que b.
+
+  Si devuelve un número positivo, significa que b debe ir antes que a.
+
+  Si devuelve (0), se quedan tal como están porque son iguales.
+
+  Nuevamente dos libros, pero ahora comparamos su propiedad titulo (que es un texto/string).
+
+
+¿Por qué usamos localeCompare? 
+
+  Con los textos no podemos usar el signo menos (-) porque JavaScript no sabe restar letras. 
+  localeCompare es un método especial de los strings que compara alfabéticamente dos palabras 
+  y devuelve automáticamente un número negativo, cero o positivo según corresponda 
+  (teniendo en cuenta incluso acentos y eñes).
+
+*/
 
 function filtrarLibros(datos, filtros) {
   // TODO 19 — filter, includes y condiciones combinadas.
   // CONTRATO: filtros = { busqueda: string, soloDisponibles: boolean,
-  // precioMaximo: string }. El precio llega como string desde el input.
+  // precioMaximo: number }. El precio llega como string desde el input.
   // OBJETIVO: busca por título O autor, sin mayúsculas ni espacios exteriores;
   // combina eso con disponibilidad Y precio máximo. "" significa sin límite.
   // PISTA: desestructura filtros y normaliza la búsqueda una sola vez.
   // No conviertas "" directamente: Number("") es 0. Un límite no vacío debe
   // ser finito y >= 0; si es inválido, devuelve [] para no mostrar datos engañosos.
   // COMPRUEBA: buscar " ANA " y máximo "25" deja solo el libro "1".
-  return datos;
+
+  let { busqueda = "", soloDisponibles = false, precioMaximo = "" } = filtros;
+
+  busqueda = busqueda.trim().toLowerCase();
+
+  return datos
+    .filter(
+      (libro) =>
+        libro.autor.toLowerCase().includes(busqueda) ||
+        libro.titulo.toLowerCase().includes(busqueda),
+    )
+    .filter((libro) => libro.precio <= precioMaximo)
+    .filter((libro) => {
+      if (soloDisponibles == true) {
+        return libro.disponible == soloDisponibles;
+      }
+    });
+}
+
+let filtros = { busqueda: "ANA", soloDisponibles: true, precioMaximo: 25 };
+console.log("TODO 19");
+console.log(filtrarLibros(libros, filtros));
+
+function filtrarLibrosV2(datos, filtros) {
+  // Usando un solo filter como hicimos en clase
+
+  const { busqueda, soloDisponibles, precioMaximo } = filtros;
+  const busquedaLimpia = busqueda.trim().toLowerCase();
+
+  return datos.filter((libro) => {
+    let coincideTexto =
+      libro.autor.trim().toLowerCase().includes(busquedaLimpia) ||
+      libro.titulo.trim().toLowerCase().includes(busquedaLimpia);
+
+    let coincideDisponibilidad = libro.disponible && soloDisponibles;
+    let coincideRangoPrecio = libro.precio <= precioMaximo;
+
+    return coincideTexto && coincideDisponibilidad && coincideRangoPrecio; // este es el predicado logico que decide si el libro se devuelve o no
+  });
 }
 
 function calcularResumen(datos) {
@@ -384,7 +504,13 @@ function calcularResumen(datos) {
   // PISTA: suma los precios con reduce y usa length para la cantidad.
   // COMPRUEBA: datos iniciales → { cantidad: 4, total: 90, media: 22.5 }.
   // Aquí practicamos aritmética; en una app financiera real usaríamos céntimos.
-  return { cantidad: 0, total: 0, media: 0 };
+
+  const total = datos.reduce((acc, libro) => acc + libro.precio, 0);
+  const cantidad = datos.length;
+
+  // usar reduce() -> con la variable acc
+  return { cantidad: cantidad, total: total, media: total / cantidad };
+  // media: cantidad === 0 ? 0 : total/cantidad
 }
 
 // Un selector resuelto sirve de ejemplo; completa el resto en el siguiente paso.
