@@ -545,6 +545,7 @@ function conectarDOM(elementos) {
   elementos.resumen = document.querySelector("#resumen");
   elementos.sinResultados = document.querySelector("#sin-resultados");
   elementos.mensaje = document.querySelector("#mensaje-formulario");
+  elementos.prueba = document.querySelector("#prueba"); //lo creamos primero en el html y ahora creamos el selector
 
   /*
   for (let clave in elementos) {
@@ -596,7 +597,7 @@ function crearTarjeta(libro) {
   editorialDOM.textContent = `${editorial}`;
   idiomaDOM.textContent = `${obtenerIdioma(libro)}`;
   disponibilidadDOM.textContent = `${disponible}`;
-  etiquetasDOM.textContent = `${etiquetas.join(" · ")}`; // ver por que da error esto
+  etiquetasDOM.textContent = `${etiquetas.join(" · ")}`; // da error porque hay que aplicarle la normalización al libro (join funciona solo con arrays no con cadenas de texto)
   detalleDOM.textContent = `${slug} · ${titulo.length}`;
   boton.textContent = "Eliminar";
   boton.type = "button";
@@ -618,7 +619,7 @@ function crearTarjeta(libro) {
   return li;
 }
 
-console.log(crearTarjeta(libros[0]));
+//console.log(crearTarjeta(libros[0]));
 
 function renderizarLibros(datos) {
   // TODO 24 — Vaciar y reconstruir el listado; hidden y classList.
@@ -630,7 +631,7 @@ function renderizarLibros(datos) {
   // COMPRUEBA: ejecutar dos veces el render no duplica tarjetas.
 
   // REVISAR ESTO EN CASA
-  elementos.catalogo.replaceChildren(...datos.map(crearTarjeta));
+  elementos.catalogo.replaceChildren(...datos.map(crearTarjeta)); // creamos la copia para asegurarnos de que no cambiamos los datos originales (programación defensiva)
   elementos.sinResultados.hidden = datos.length === 0;
   elementos.catalogo.classList.toggle("sin-libros", datos.length === 0);
 }
@@ -645,13 +646,54 @@ function renderizarResumen(datos) {
   elementos.resumen.textContent = `Cantidad: ${cantidad} | Total: ${total.toFixed(2)} | Media: ${media.toFixed(2)}`;
 }
 
-function actualizarVista() {
+function actualizarVista(libros) {
   // TODO 26 — Conectar el flujo completo.
   // OBJETIVO: lee value de búsqueda/precio/orden y checked del checkbox;
   // construye filtros, filtra libros, ordena el resultado y pásalo a ambos renders.
   // TEORÍA: los inputs dan strings con value; checked proporciona un booleano.
   // Cada actualización parte de libros, no del último resultado filtrado.
+
+  // filtrosLibros
+  // tengo que usar renderizarLibros() + renderizarLibros()
+  // boton que llama a actualizarVista() para probar que recogemos correctamente los values de los inputs
+
+  // prueba con el botón #prueba de que reogemos bien los inputs del formulario -> importante saber usar .addEventListener()
+  /*elementos.prueba.addEventListener("click", () => {
+    console.log("Inputs del formulario");
+    console.log(elementos.busqueda.value);
+    console.log(elementos.precioMaximo.value);
+    console.log(elementos.orden.value);
+    console.log(elementos.soloDisponibles.checked);
+  });*/
+
+  const busquedaValue = elementos.busqueda.value;
+  const precioValue = elementos.precioMaximo.value;
+  const ordenValue = elementos.orden.value;
+  const disponibleValue = elementos.soloDisponibles.checked;
+
+  const filtros = {
+    busqueda: busquedaValue,
+    precioMaximo: precioValue,
+    disponible: disponibleValue,
+  };
+
+  const librosCumplenFiltros = filtrarLibros(libros, filtros);
+  const librosFiltradosYOrdenados = ordenarLibros(
+    librosCumplenFiltros,
+    ordenValue,
+  );
+  // librosFiltradosYOrdenadosPro = ordenarLibros(filtrarLibros(libros, filtros), ordenValue);
+
+  // ordenamos los libros una vez ya estan filtrados -> más optimizado -> no ordenamos libros que no necesitamos
+
+  renderizarLibros(librosFiltradosYOrdenados);
+  renderizarResumen(librosFiltradosYOrdenados);
+
+  // ver por qué da error al pulsar el botón
 }
+
+conectarDOM(elementos); // importante para que exista el boton #prueba
+elementos.prueba.addEventListener("click", actualizarVista); // .addEventListener tiene dos argumentos -> la accion y una función
 
 function leerFormulario(formulario) {
   // TODO 27 — Leer campos de un formulario.
@@ -659,7 +701,16 @@ function leerFormulario(formulario) {
   // PISTA: formulario.elements.namedItem("titulo").value; usa checked para
   // disponible. Conserva precio como STRING aquí para poder detectar el vacío.
   // No normalices etiquetas todavía: normalizarLibro lo hará tras validar.
-  return {};
+
+  // queremos añadir un nuevo libro
+
+  return {
+    titulo: formulario.elements.namedItem("titulo").value,
+    autor: formulario.elements.namedItem("autor").value,
+    precio: formulario.elements.namedItem("precio").value,
+    etiquetas: formulario.elements.namedItem("etiquetas").value,
+    disponible: formulario.elements.namedItem("disponible").value,
+  };
 }
 
 function validarLibro(datos) {
@@ -669,7 +720,18 @@ function validarLibro(datos) {
   // PISTA: comprueba el string vacío ANTES de Number(datos.precio), después
   // usa Number.isFinite. No rechaces 0 por confundirlo con false.
   // COMPRUEBA: "", "   ", "hola", "Infinity" y "-1" no son precios válidos; "0" sí.
-  return "Pendiente de implementar la validación.";
+
+  if (datos.titulo.trim() === "") return "Escribe un título";
+  if (datos.autor.trim() === "") return "Escribe un autor";
+  if (datos.precio.trim() === "") return "Escribe un precio";
+
+  const precio = Number(datos.precio); // variable auxiliar
+
+  // comprueba que sea un numero finito y no infinito y que el precio sea mayor que 0
+  if (!Number.isFinite(precio) || precio < 0)
+    return "El precio debe ser un numero finito y mayor que cero";
+
+  return ""; // si todo esta bien se retorna ""
 }
 
 function registrarEventos() {
@@ -679,6 +741,20 @@ function registrarEventos() {
   // Todos llaman a actualizarVista. El catálogo escucha click y llama a
   // manejarClickCatalogo. Registra los listeners una sola vez, no al renderizar.
   // El listener de submit ya está preparado al final como ejemplo.
+
+  // los inputs van a llamar a actualizar vista y también el que lanza los checkboxs -> change y el submit
+  // vamos a centralizar todos los listeners que lanza esta aplicación
+
+  elementos.busqueda.addEventListener("input", actualizarVista);
+  elementos.precioMaximo.addEventListener("input", actualizarVista);
+  elementos.orden.addEventListener("change", actualizarVista);
+  elementos.soloDisponibles.addEventListener("change", actualizarVista);
+  elementos.catalogo.addEventListener("click", manejarClickCatalogo);
+
+  elementos.formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    manejarEnvio(evento);
+  });
 }
 
 function manejarEnvio(evento) {
@@ -711,6 +787,11 @@ function iniciar() {
   // registra los eventos y actualiza la vista. Hazlo una sola vez.
   // TEORÍA: defer en el <script> permite que el HTML exista al ejecutar este archivo.
   // COMPRUEBA: 4 tarjetas, total 90.00 y media 22.50 al recargar la página.
+
+  conectarDOM();
+  libros = prepararLibros(libros);
+  registrarEventos();
+  actualizarVista();
 }
 
 // Ejemplo resuelto de evento: evita la recarga incluso mientras faltan los TODOs.

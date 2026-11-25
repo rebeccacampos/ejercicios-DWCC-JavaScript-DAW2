@@ -393,6 +393,7 @@ function crearTarjeta(libro) {
   );
   return tarjeta;
 }
+//console.log(crearTarjeta(libros[0]));
 
 function renderizarLibros(datos) {
   // TODO 24 — Vaciar y reconstruir el listado; hidden y classList.
@@ -422,6 +423,17 @@ function actualizarVista() {
   // construye filtros, filtra libros, ordena el resultado y pásalo a ambos renders.
   // TEORÍA: los inputs dan strings con value; checked proporciona un booleano.
   // Cada actualización parte de libros, no del último resultado filtrado.
+  //filtrosLibros
+  //renderizarLibros + renderizarResumen
+  const filtros = {
+    busqueda: elementos.busqueda.value,
+    precioMaximo: elementos.precioMaximo.value,
+    soloDisponibles: elementos.soloDisponibles.checked,
+  };
+  const orden = elementos.orden.value;
+  const visibles = ordenarLibros(filtrarLibros(libros, filtros), orden);
+  renderizarLibros(visibles);
+  renderizarResumen(visibles);
 }
 
 function leerFormulario(formulario) {
@@ -430,7 +442,13 @@ function leerFormulario(formulario) {
   // PISTA: formulario.elements.namedItem("titulo").value; usa checked para
   // disponible. Conserva precio como STRING aquí para poder detectar el vacío.
   // No normalices etiquetas todavía: normalizarLibro lo hará tras validar.
-  return {};
+  return {
+    titulo: formulario.elements.namedItem("titulo").value,
+    autor: formulario.elements.namedItem("autor").value,
+    precio: formulario.elements.namedItem("precio").value,
+    etiquetas: formulario.elements.namedItem("etiquetas").value,
+    disponible: formulario.elements.namedItem("disponible").checked,
+  };
 }
 
 function validarLibro(datos) {
@@ -440,7 +458,13 @@ function validarLibro(datos) {
   // PISTA: comprueba el string vacío ANTES de Number(datos.precio), después
   // usa Number.isFinite. No rechaces 0 por confundirlo con false.
   // COMPRUEBA: "", "   ", "hola", "Infinity" y "-1" no son precios válidos; "0" sí.
-  return "Pendiente de implementar la validación.";
+  if (datos.titulo.trim() === "") return "Escribe un título";
+  if (datos.autor.trim() === "") return "Escribe un autor";
+  if (datos.precio.trim() === "") return "Escribe un precio";
+  const precio = Number(datos.precio);
+  if (!Number.isFinite(precio) || precio < 0)
+    return "El precio deber ser un número mayor que cero";
+  return "";
 }
 
 function registrarEventos() {
@@ -450,6 +474,15 @@ function registrarEventos() {
   // Todos llaman a actualizarVista. El catálogo escucha click y llama a
   // manejarClickCatalogo. Registra los listeners una sola vez, no al renderizar.
   // El listener de submit ya está preparado al final como ejemplo.
+  elementos.busqueda.addEventListener("input", actualizarVista);
+  elementos.precioMaximo.addEventListener("input", actualizarVista);
+  elementos.soloDisponibles.addEventListener("change", actualizarVista);
+  elementos.orden.addEventListener("change", actualizarVista);
+  elementos.catalogo.addEventListener("click", manejarClickCatalogo);
+  elementos.formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    manejarEnvio(evento);
+  });
 }
 
 function manejarEnvio(evento) {
@@ -477,6 +510,10 @@ function manejarClickCatalogo(evento) {
 }
 
 function iniciar() {
+  conectarDOM();
+  libros = prepararLibros(libros);
+  registrarEventos();
+  actualizarVista();
   // TODO 32 — Arrancar, en orden.
   // OBJETIVO: conecta el DOM, normaliza el array de trabajo con prepararLibros,
   // registra los eventos y actualiza la vista. Hazlo una sola vez.
@@ -484,143 +521,4 @@ function iniciar() {
   // COMPRUEBA: 4 tarjetas, total 90.00 y media 22.50 al recargar la página.
 }
 
-// Ejemplo resuelto de evento: evita la recarga incluso mientras faltan los TODOs.
-// preventDefault cancela la acción del navegador, no detiene la propagación.
-elementos.formulario.addEventListener("submit", (evento) => {
-  evento.preventDefault();
-  manejarEnvio(evento);
-});
-
 iniciar();
-
-/*
- * AUTOCOMPROBACIÓN OPCIONAL
- * Ejecuta comprobarEjercicio() en consola tras resolver los bloques 1 y 2.
- * Estos asserts expresan resultados esperados, no son la solución.
- * Que pasen NO comprueba el DOM: completa también la lista del README.
- */
-function comprobarEjercicio() {
-  const entradaAntes = JSON.stringify(librosIniciales);
-  const datos = prepararLibros(librosIniciales);
-  console.assert(datos !== librosIniciales, "07: map debe crear otro array");
-  console.assert(datos[0] !== librosIniciales[0], "06: devuelve otro objeto");
-  console.assert(
-    datos[0].titulo === "JavaScript desde cero",
-    "03: limpia el título",
-  );
-  console.assert(
-    datos[0].slug === "javascript-desde-cero",
-    "04: revisa el slug",
-  );
-  console.assert(
-    Array.isArray(datos[0].etiquetas),
-    "05: etiquetas debe ser un array",
-  );
-  console.assert(
-    normalizarLibro({
-      ...librosIniciales[0],
-      etiquetas: " JS, , DOM ",
-    }).etiquetas.join("|") === "js|dom",
-    "05: limpia etiquetas y descarta vacías",
-  );
-  console.assert(
-    resumirTitulo("JavaScript", 4) === "Java…",
-    "08: revisa slice",
-  );
-  console.assert(
-    obtenerIniciales("  ana   lópez  ") === "AL",
-    "09: revisa iniciales",
-  );
-  console.assert(obtenerIniciales("") === "", "09: contempla el string vacío");
-  console.assert(
-    analizarTexto(" JavaScript DOM.pdf ").posicionDOM === 11,
-    "10: revisa indexOf",
-  );
-  console.assert(!Object.hasOwn(quitarId(datos[0]), "id"), "11: excluye id");
-  console.assert(
-    inspeccionarObjeto({ precio: 0 }).tienePrecio,
-    "12: cero también es un precio",
-  );
-  console.assert(obtenerIdioma({}) === "Sin especificar", "13: falta detalles");
-  console.assert(
-    obtenerIdioma({ detalles: { idioma: "" } }) === "",
-    "13: ?? no reemplaza vacío",
-  );
-  const copia = explorarCopia(datos[0]);
-  console.assert(
-    copia.esOtroObjeto && copia.comparteDetalles,
-    "14: revisa referencias",
-  );
-  const actualizados = cambiarPrecio(datos, "1", 0);
-  console.assert(
-    actualizados !== datos &&
-      actualizados[0].precio === 0 &&
-      datos[0].precio === 20,
-    "15: actualiza sin mutar",
-  );
-  console.assert(
-    actualizados[1] === datos[1],
-    "15: conserva los demás objetos",
-  );
-  console.assert(
-    cambiarPrecio(datos, "1", -1) === datos,
-    "15: rechaza negativos",
-  );
-  console.assert(
-    buscarPorId(datos, "3")?.titulo === "DOM en acción",
-    "16: revisa find",
-  );
-  console.assert(
-    buscarPorId(datos, "no-existe") === undefined,
-    "16: id inexistente",
-  );
-  console.assert(
-    !comprobarDisponibilidad([]).hayDisponibles &&
-      comprobarDisponibilidad([]).todosDisponibles,
-    "17: array vacío",
-  );
-  const ordenAntes = datos.map((libro) => libro.id).join();
-  console.assert(
-    ordenarLibros(datos, "precio-asc")
-      .map((libro) => libro.precio)
-      .join() === "15,20,25,30",
-    "18: comparador numérico",
-  );
-  console.assert(
-    datos.map((libro) => libro.id).join() === ordenAntes,
-    "18: no ordenes el original",
-  );
-  const visibles = filtrarLibros(datos, {
-    busqueda: " ANA ",
-    soloDisponibles: false,
-    precioMaximo: "25",
-  });
-  console.assert(
-    visibles.length === 1 && visibles[0].id === "1",
-    "19: combina filtros",
-  );
-  console.assert(
-    filtrarLibros(datos, {
-      busqueda: "",
-      soloDisponibles: false,
-      precioMaximo: "",
-    }).length === 4,
-    "19: vacío no significa cero",
-  );
-  console.assert(
-    calcularResumen(datos).total === 90 &&
-      calcularResumen(datos).media === 22.5,
-    "20: suma y media",
-  );
-  console.assert(
-    calcularResumen([]).media === 0,
-    "20: evita dividir entre cero",
-  );
-  console.assert(
-    JSON.stringify(librosIniciales) === entradaAntes,
-    "No modifiques los datos iniciales",
-  );
-  console.info(
-    "Fin de comprobaciones. Revisa los mensajes 'Assertion failed'; también faltan las pruebas visuales del README.",
-  );
-}
