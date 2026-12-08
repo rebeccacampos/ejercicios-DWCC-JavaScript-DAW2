@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <form id="formulario">
+      <label for="nombre">Nombre del solicitante</label>
+      <input
+        id="nombre"
+        type="text"
+        name="nombre"
+        required
+        minlength="4"
+        maxlength="40"
+      />
+      <br />
+      <label for="mail">Email del solicitante</label>
+      <input id="mail" name="mail" type="email" required />
+      <br />
+      <label for="cp">CP del solicitante</label>
+      <input type="text" name="cp" id="cp" pattern="[0-9]{5}" />
+      <button type="submit">Enviar Formulario</button>
+    </form>
+    <script src="script.js"></script>
+  </body>
+</html>

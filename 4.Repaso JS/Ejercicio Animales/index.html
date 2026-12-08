@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13 · Solicitud de adopción</title>
+  <link rel="stylesheet" href="base.css">
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <main>
+    <a href="../index.html">← Laboratorio</a>
+    <header>
+      <p class="sello">13 / Ejercicio tipo de formularios · HTML + JS</p>
+      <h1>Solicitud de adopción · Refugio Patitas</h1>
+      <p>El refugio necesita saber quién solicita la adopción, qué mascota prefiere y qué condiciones ofrece su hogar.
+        El formulario debe validar la solicitud y mostrarla en la consola sin enviarla a un servidor.</p>
+    </header>
+    <h2>Tu encargo</h2>
+    <p>Construye el formulario en la zona de trabajo de <code>index.html</code>. Asocia cada control a una etiqueta,
+      añade ejemplos de entrada y usa los siguientes nombres tanto para los campos como para las propiedades del objeto
+      resultante:</p>
+    <ul>
+      <li><code>nombre</code>: obligatorio, de 4 a 40 caracteres. Comprueba la longitud mínima después de quitar los
+        espacios exteriores.</li>
+      <li><code>email</code>: correo obligatorio. <code>codigoPostal</code>: texto obligatorio de exactamente cinco
+        dígitos; valida con <code>pattern</code> y conserva los ceros iniciales.</li>
+      <li><code>edad</code>: entero obligatorio de 18 a 99, ambos incluidos.</li>
+      <li><code>mascota</code>: desplegable obligatorio con una opción inicial vacía y las opciones Perro, Gato y
+        Conejo.</li>
+      <li><code>condiciones</code>: cuatro casillas opcionales en un <code>fieldset</code> con leyenda. Usa como valores
+        «Vivienda con terraza o jardín», «He tenido mascotas antes», «Convivo con niños pequeños» y «Teletrabajo /
+        tiempo en casa».</li>
+    </ul>
+    <p>Valida en el HTML con los tipos y atributos de los controles. Para el nombre, combina <code>required</code>, los
+      límites de longitud y un <code>pattern</code> que no cuente los espacios exteriores. Añade botones de envío y
+      limpieza. El navegador bloquea los datos inválidos antes del evento <code>submit</code>.</p>
+    <p>En <code>app.js</code>, intercepta el envío válido, evita la recarga y registra con <code>console.log</code> la
+      solicitud: edad como número y condiciones como array obtenido con <code>FormData.getAll()</code>. Al restablecer,
+      borra el mensaje de confirmación.</p>
+    <p><a href="ENUNCIADO.md">Enunciado y rúbrica sobre 10 puntos</a></p>
+    <br><hr><br>
+    <section class="panel">
+      <h2>Zona de trabajo: solicitud</h2>
+      <!-- Escribe aquí tu formulario de adopción. -->
+      
+      <form id="formulario-adopcion" class="formulario">
+        <div class="campo">
+          <label for="nombre">Nombre del solicitante</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            minlength="4"
+            maxlength="40"
+            pattern="\s*\S.{2,}\S\s*"
+            title="Escribe al menos 4 caracteres sin contar los espacios exteriores."
+            placeholder="Ej. Laura Martínez"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="email">Correo electrónico</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Ej. laura@correo.com"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="codigo-postal">Código postal</label>
+          <input
+            type="text"
+            id="codigo-postal"
+            name="codigoPostal"
+            pattern="[0-9]{5}"
+            maxlength="5"
+            inputmode="numeric"
+            placeholder="Ej. 15001"
+            title="Introduce exactamente 5 dígitos numéricos"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="edad">Edad (18 a 99 años)</label>
+          <input
+            type="number"
+            id="edad"
+            name="edad"
+            min="18"
+            max="99"
+            step="1"
+            placeholder="Ej. 28"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="mascota">Mascota preferida</label>
+          <select id="mascota" name="mascota" required>
+            <option value="">Selecciona una mascota...</option>
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Conejo">Conejo</option>
+          </select>
+        </div>
+
+        <fieldset class="grupo-opciones">
+          <legend>Condiciones del hogar (opcional)</legend>
+          <label class="opcion">
+            <input type="checkbox" name="condiciones" value="Vivienda con terraza o jardín" />
+            Vivienda con terraza o jardín
+          </label>
+          <label class="opcion">
+            <input type="checkbox" name="condiciones" value="He tenido mascotas antes" />
+            He tenido mascotas antes
+          </label>
+          <label class="opcion">
+            <input type="checkbox" name="condiciones" value="Convivo con niños pequeños" />
+            Convivo con niños pequeños
+          </label>
+          <label class="opcion">
+            <input type="checkbox" name="condiciones" value="Teletrabajo / tiempo en casa" />
+            Teletrabajo / tiempo en casa
+          </label>
+        </fieldset>
+
+        <div class="acciones">
+          <button type="submit" class="btn-primario">Enviar solicitud</button>
+          <button type="reset" class="btn-secundario">Limpiar</button>
+        </div>
+
+        <p id="estado" class="estado" role="status" aria-live="polite"></p>
+      </form>
+
+      <form id="formulario">
+        <input type="text" name="nombre" placeholder="Nombre">
+        <input type="text" id="cp" placeholder="Código Postal">
+    
+        <button type="submit">Enviar</button>
+      </form>
+
+    </section>
+    <h2>Comprueba tu solución</h2>
+    <ol>
+      <li>Abre la consola del navegador. Prueba con «Laura», <code>laura@centro.es</code>, código <code>01501</code> y
+        edad 18. Sin elegir mascota, el envío debe bloquearse.</li>
+      <li>Elige Gato y marca dos condiciones. Al enviar, comprueba que aparece un solo objeto, con
+        <code>codigoPostal: "01501"</code>, <code>edad: 18</code> y las dos condiciones. Sin casillas, el array debe ser
+        <code>[]</code>.</li>
+      <li>Prueba un nombre de cuatro espacios, el código <code>15A01</code> y la edad 17 por separado: ninguno permite
+        registrar otra solicitud. Pulsa limpiar y vuelve a rellenar: el error anterior no debe impedir el nuevo envío.
+      </li>
+    </ol>
+    <p>Al terminar, compara tu trabajo con la <a href="solucion/index.html">solución de referencia</a>.</p>
+  </main>
+</body>
+
+</html>
