@@ -403,6 +403,7 @@ function renderizarLibros(datos) {
   // PISTA: puedes pasar un array de nodos usando spread como argumentos.
   // Activa la clase "sin-libros" en el catálogo con classList.toggle(clase, condición).
   // COMPRUEBA: ejecutar dos veces el render no duplica tarjetas.
+  console.log(datos);
   elementos.catalogo.replaceChildren(datos.map(crearTarjeta)); //REVISAR
   elementos.sinResultados.hidden = datos.length === 0;
   elementos.catalogo.classList.toggle("sin-libros", datos.length === 0);
@@ -511,7 +512,7 @@ function manejarClickCatalogo(evento) {
 
 function iniciar() {
   conectarDOM();
-  libros = prepararLibros(libros);
+  libros = prepararLibros(librosIniciales);
   registrarEventos();
   actualizarVista();
   // TODO 32 — Arrancar, en orden.
