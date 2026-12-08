@@ -789,7 +789,7 @@ function iniciar() {
   // COMPRUEBA: 4 tarjetas, total 90.00 y media 22.50 al recargar la página.
 
   conectarDOM();
-  libros = prepararLibros(libros);
+  libros = prepararLibros(librosIniciales);
   registrarEventos();
   actualizarVista();
 }
