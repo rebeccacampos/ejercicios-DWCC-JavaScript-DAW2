@@ -23,6 +23,7 @@ function pintar(visibles) {
     
     if (sesion.confirmada) {
       copiaModelo.querySelector(".estado").classList.add("destacada");
+      copiaModelo.classList.add("destacada");
       copiaModelo.querySelector(".estado").textContent = "Confirmada"
     } else {
             copiaModelo.querySelector(".estado").textContent = "Pendiente"
